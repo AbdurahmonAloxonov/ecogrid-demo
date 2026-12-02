@@ -152,7 +152,8 @@ describe('Phase 04 operations', () => {
       ['Recycling Facilities', 'Processing network'],
       ['Products', 'Materials & inventory'],
       ['Reports', 'Operational report center'],
-      ['Documents', 'Module preview'],
+      ['Documents', 'Document workspace'],
+      ['AI Assistant', 'Analysis workspace'],
     ] as const) {
       fireEvent.click(screen.getByRole('link', { name: link }))
       expect(await screen.findByText(title, { exact: false })).toBeTruthy()

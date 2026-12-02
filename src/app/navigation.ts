@@ -16,8 +16,8 @@ export const adminSections: AdminSection[] = [
   { path: '/admin/collection', label: 'Waste Collection', icon: ClipboardList, group: 'Operations', description: 'Linked demo collection schedules, volumes and outcomes.' },
   { path: '/admin/facilities', label: 'Recycling Facilities', icon: Warehouse, group: 'Operations', description: 'Processing capacity, stages and recovered output.' },
   { path: '/admin/products', label: 'Products', icon: Package, group: 'Operations', description: 'Material batches, movements and calculated inventory.' },
-  { path: '/admin/documents', label: 'Documents', icon: FileText, group: 'Intelligence', description: 'Contracts, permits and operational records.' },
-  { path: '/admin/assistant', label: 'AI Assistant', icon: Bot, group: 'Intelligence', description: 'Future decision-support interface; no model is connected.' },
+  { path: '/admin/documents', label: 'Documents', icon: FileText, group: 'Intelligence', description: 'Local PDF/TXT extraction, preview, search and transparent analysis.' },
+  { path: '/admin/assistant', label: 'AI Assistant', icon: Bot, group: 'Intelligence', description: 'Rule-based operational copilot over simulated session data; no model connected.' },
   { path: '/admin/reports', label: 'Reports', icon: Boxes, group: 'Intelligence', description: 'Date-filtered performance, CSV export and print views.' },
   { path: '/admin/settings', label: 'Settings', icon: Settings, group: 'System', description: 'Future workspace configuration.' },
 ]
