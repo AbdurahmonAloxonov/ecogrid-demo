@@ -38,6 +38,7 @@ export class Truck3DLayer implements CustomLayerInterface {
   private filters: TrackingLayers | null = null
   private enabled = true
   private removed = false
+  private loading = false
   error: string | null = null
 
   get ready() { return this.template !== null }
@@ -65,6 +66,10 @@ export class Truck3DLayer implements CustomLayerInterface {
     this.scene.environmentIntensity = .85
     room.dispose()
     pmrem.dispose()
+  }
+
+  private loadModel() {
+    this.loading = true
     new GLTFLoader().loadAsync(MODEL_URL)
       .then(({ scene }) => {
         if (this.removed) return
@@ -89,7 +94,7 @@ export class Truck3DLayer implements CustomLayerInterface {
         })
         this.map.triggerRepaint()
       })
-      .catch((error) => { this.error = String(error); window.dispatchEvent(new CustomEvent('ecogrid-truck-model-error', { detail: this.error })) })
+      .catch((error) => { if (!this.removed) { this.error = String(error); window.dispatchEvent(new CustomEvent('ecogrid-truck-model-error', { detail: this.error })) } })
   }
 
   update(snapshot: TrackingSnapshot, selectedId: string | null, filters: TrackingLayers, enabled: boolean) {
@@ -101,6 +106,7 @@ export class Truck3DLayer implements CustomLayerInterface {
   }
 
   render(_gl: WebGLRenderingContext | WebGL2RenderingContext, options: CustomRenderMethodInput) {
+    if (this.enabled && this.map.getZoom() >= TRUCK_3D_ZOOM && !this.template && !this.loading) this.loadModel()
     if (!this.renderer || !this.snapshot || !this.filters || !this.enabled || this.map.getZoom() < TRUCK_3D_ZOOM || !this.template) {
       this.trucks.forEach((truck) => { truck.visible = false })
       return
