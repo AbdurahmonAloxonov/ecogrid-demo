@@ -1,16 +1,12 @@
-# Local 3D map assets
+# Local 3D map asset
 
-## Garbage truck
+## Rear loader garbage truck
 
-- Source: https://tevy.dev/models/garbage-truck (pinned version 1, dated 2026-10-27)
-- License: CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/
-- Files: `garbage-truck-lod1.glb` (23,272 triangles, close selected truck) and `garbage-truck-lod2.glb` (6,674 triangles, other close trucks).
-- Published size: 3.21 × 3.56 × 9.96 m. The model is used at its published metre scale on the map and is a generic conceptual municipal vehicle, not a record of Tashkent's actual fleet.
-- SHA-256 LOD1: `260688d6ec8ee980db7911dfda123b535dd01c4f25f8f28440f0cf58ec07e0a4`
-- SHA-256 LOD2: `d30fb03ad4294653b8409caf58a0ad572a9b9035a885f5e4ae57e5d4fcb638ae`
+- Source: [Rear Loader Truck by vinish.dev](https://vinish.dev/free-3d-models/garbage-and-street-cleaning)
+- Direct asset: https://vinish-models.pages.dev/garbage-and-street-cleaning/rear-loader-truck.glb
+- License: [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). Commercial use and modification are permitted with attribution. The GLB embeds the same author, source, and license metadata.
+- Attribution: **“Rear Loader Truck” by vinish.dev, CC BY 4.0.**
+- Local file: `rear-loader-truck.glb` (4,773,436 bytes; SHA-256 `73f1c8044fd5a860b2e1f5a5ba721f15f8748fb6eee46893d9ccdcacefb05d87`).
+- Published dimensions: 3.12 × 9.14 × 3.35 m; 123,062 triangles. The GLB has 20 embedded image textures, including base color and normal maps, and glTF PBR and clearcoat materials.
 
-Both GLBs use Meshopt geometry and KTX2 textures. They are loaded once per map route, and clones share geometries and materials. At most 30 trucks are drawn in 3D. Existing map symbols remain the distance and loading fallback.
-
-## Texture transcoder
-
-`basis/basis_transcoder.js` and `basis/basis_transcoder.wasm` are copied from Three.js 0.187.0 `examples/jsm/libs/basis`. Their upstream source is https://github.com/BinomialLLC/basis_universal and their license is Apache 2.0. The complete license notice is in `basis/LICENSE`. Three.js itself is distributed under the MIT license: https://github.com/mrdoob/three.js/blob/master/LICENSE.
+The model is shown at metre scale with its lowest mesh aligned to the road. The selected truck, or the nearest visible truck when none is selected, uses a clone that shares the loaded template's geometry, materials, textures, and a small contact-shadow mesh. Other trucks use the existing map symbols at close zoom, and all trucks use symbols at distant zoom. This caps the detailed model's 117 draw primitives at one vehicle on the target laptop. It depicts a generic conceptual municipal truck, not Tashkent's actual fleet.

@@ -24,10 +24,10 @@ const initialLayers: TrackingLayers = { vehicles: true, workers: false, routes: 
 
 function colorizeMap(map: MapLibre) {
   const colors: Record<string, ['background-color' | 'fill-color' | 'line-color' | 'text-color', string]> = {
-    background: ['background-color', '#0b111b'], water: ['fill-color', '#142a40'],
+    background: ['background-color', '#14202c'], water: ['fill-color', '#142a40'],
     waterway: ['line-color', '#23455d'], landuse_residential: ['fill-color', '#17202c'],
     landuse_park: ['fill-color', '#1f3137'], building: ['fill-color', '#283342'],
-    highway_path: ['line-color', '#536575'], highway_minor: ['line-color', '#344555'],
+    highway_path: ['line-color', '#607181'], highway_minor: ['line-color', '#485b6b'],
     highway_major_casing: ['line-color', '#152435'], highway_major_inner: ['line-color', '#657c91'],
     highway_major_subtle: ['line-color', '#4b657a'], highway_motorway_casing: ['line-color', '#172c41'],
     highway_motorway_inner: ['line-color', '#7697ad'], highway_motorway_subtle: ['line-color', '#4f728d'],
@@ -269,7 +269,7 @@ export default function OperationsMap() {
       map.setLayoutProperty('ecogrid-buildings-3d', 'visibility', mode === '3d' ? 'visible' : 'none')
       map.easeTo({ pitch: mode === '3d' ? 62 : 0, bearing: mode === '3d' ? -28 : 0, duration: 450 })
     }
-    if (map.isStyleLoaded()) applyMode()
+    if (map.getLayer('ecogrid-buildings-3d')) applyMode()
     else map.once('load', applyMode)
     const current = snapshotRef.current
     if (current) trucksRef.current?.update(current, selectedRef.current, layersRef.current, mode === '3d')
@@ -298,6 +298,6 @@ export default function OperationsMap() {
       {error && <div role="alert" className="absolute right-4 bottom-4 left-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-amber-300/35 bg-[#241f16]/95 px-4 py-3 text-xs text-amber-100 shadow-xl"><span className="flex items-center gap-2"><TriangleAlert size={16} />{error}</span>{!rasterVisible && <button type="button" onClick={() => setMode('raster')} className="font-bold underline">Open 2D raster fallback</button>}</div>}
       {verification && !rasterVisible && !error && !snapshot && <div className="absolute bottom-4 left-4 rounded bg-[#111b29]/90 px-3 py-2 text-[11px] text-sky-200 shadow">Vector source features visible · streets {verification.streets} · buildings {verification.buildings} · parks/green {verification.parks} · labels {verification.labels}</div>}
     </div>
-    <div className="flex flex-wrap justify-between gap-2 border-t border-white/10 px-5 py-3 text-[11px] text-[#8a9db1]"><span>{verification ? `Verified vector features: ${verification.streets} streets · ${verification.buildings} buildings · ${verification.parks} parks/green · ${verification.labels} labels` : 'Initial camera: 41.3111° N, 69.2797° E'} · WebGL 2 / explicit 2D fallback</span><span>© OpenStreetMap contributors · OpenFreeMap / OpenMapTiles</span></div>
+    <div className="flex flex-wrap justify-between gap-2 border-t border-white/10 px-5 py-3 text-[11px] text-[#8a9db1]"><span>{verification ? `Verified vector features: ${verification.streets} streets · ${verification.buildings} buildings · ${verification.parks} parks/green · ${verification.labels} labels` : 'Initial camera: 41.3111° N, 69.2797° E'} · WebGL 2 / explicit 2D fallback</span><span>© OpenStreetMap contributors · OpenFreeMap / OpenMapTiles · <a href="https://vinish.dev/free-3d-models/garbage-and-street-cleaning" target="_blank" rel="noreferrer" className="underline underline-offset-2">Rear Loader Truck by vinish.dev</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className="underline underline-offset-2">CC BY 4.0</a></span></div>
   </section>
 }

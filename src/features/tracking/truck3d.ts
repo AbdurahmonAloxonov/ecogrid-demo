@@ -1,14 +1,25 @@
 import { MercatorCoordinate, type CustomLayerInterface, type CustomRenderMethodInput, type Map as MapLibre } from 'maplibre-gl'
-import { AmbientLight, Camera, DirectionalLight, Group, Matrix4, Mesh, Scene, Texture, WebGLRenderer } from 'three'
+import { ACESFilmicToneMapping, AmbientLight, Box3, Camera, CanvasTexture, DirectionalLight, Group, Matrix4, Mesh, MeshBasicMaterial, PlaneGeometry, PMREMGenerator, Scene, SRGBColorSpace, Texture, Vector3, WebGLRenderer } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js'
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import type { TrackingSnapshot } from '../../lib/data/tracking'
-import type { TrackingLayers } from './mapLayers'
+import { threeDimensionalVehicleIds, TRUCK_3D_ZOOM, type TrackingLayers } from './mapLayers'
 
-const CLOSE_ZOOM = 16
-const DETAILED_ZOOM = 17.25
-const MAX_TRUCKS = 30
+const MODEL_URL = '/models/rear-loader-truck.glb'
+const MAX_DETAILED_TRUCKS = 1
+
+function contactShadow(): CanvasTexture {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 128
+  const context = canvas.getContext('2d')!
+  const gradient = context.createRadialGradient(64, 64, 12, 64, 64, 62)
+  gradient.addColorStop(0, 'rgba(0, 0, 0, .55)')
+  gradient.addColorStop(.56, 'rgba(0, 0, 0, .26)')
+  gradient.addColorStop(1, 'rgba(0, 0, 0, 0)')
+  context.fillStyle = gradient
+  context.fillRect(0, 0, 128, 128)
+  return new CanvasTexture(canvas)
+}
 
 export class Truck3DLayer implements CustomLayerInterface {
   id = 'ecogrid-trucks-3d'
@@ -17,43 +28,62 @@ export class Truck3DLayer implements CustomLayerInterface {
   private renderer: WebGLRenderer | null = null
   private scene = new Scene()
   private camera = new Camera()
-  private templates: Group[] = []
+  private template: Group | null = null
   private trucks: Group[] = []
+  private shadowGeometry: PlaneGeometry | null = null
+  private shadowMaterial: MeshBasicMaterial | null = null
+  private environment: Texture | null = null
   private snapshot: TrackingSnapshot | null = null
   private selectedId: string | null = null
   private filters: TrackingLayers | null = null
   private enabled = true
-  error: string | null = null
-  private ktx2: KTX2Loader | null = null
   private removed = false
+  error: string | null = null
 
-  get ready() { return this.templates.length === 2 }
+  get ready() { return this.template !== null }
 
   constructor(private map: MapLibre) {
-    this.scene.add(new AmbientLight(0xd6e5ff, 2.2))
-    const sun = new DirectionalLight(0xffffff, 2.8)
-    sun.position.set(-0.4, -0.8, 1.5)
+    this.scene.add(new AmbientLight(0xc5d6e7, 1.65))
+    const sun = new DirectionalLight(0xfff3e4, 2.35)
+    sun.position.set(-.55, -.75, 1.8)
     this.scene.add(sun)
+    const sky = new DirectionalLight(0x9fcaed, 1.15)
+    sky.position.set(.8, .35, 1.1)
+    this.scene.add(sky)
   }
 
   onAdd(_map: MapLibre, gl: WebGLRenderingContext | WebGL2RenderingContext) {
     this.renderer = new WebGLRenderer({ canvas: this.map.getCanvas(), context: gl, antialias: false })
     this.renderer.autoClear = false
-    const loader = new GLTFLoader()
-    this.ktx2 = new KTX2Loader().setTranscoderPath('/models/basis/').detectSupport(this.renderer)
-    loader.setKTX2Loader(this.ktx2)
-    loader.setMeshoptDecoder(MeshoptDecoder)
-    Promise.all(['/models/garbage-truck-lod2.glb', '/models/garbage-truck-lod1.glb'].map((url) => loader.loadAsync(url)))
-      .then((assets) => {
+    this.renderer.outputColorSpace = SRGBColorSpace
+    this.renderer.toneMapping = ACESFilmicToneMapping
+    this.renderer.toneMappingExposure = 1.25
+    const pmrem = new PMREMGenerator(this.renderer)
+    const room = new RoomEnvironment()
+    this.environment = pmrem.fromScene(room, .04).texture
+    this.scene.environment = this.environment
+    this.scene.environmentIntensity = .85
+    room.dispose()
+    pmrem.dispose()
+    new GLTFLoader().loadAsync(MODEL_URL)
+      .then(({ scene }) => {
         if (this.removed) return
-        this.templates = assets.map(({ scene }) => scene)
-        // Clones retain shared geometry, textures and materials. At most 30 are drawn.
-        this.trucks = Array.from({ length: MAX_TRUCKS }, (_, index) => {
+        // The licensed model is Y-up, faces +Z, and measures 9.14 m long.
+        // Center its horizontal footprint and put its lowest geometry on the road.
+        const bounds = new Box3().setFromObject(scene)
+        const center = bounds.getCenter(new Vector3())
+        scene.position.set(-center.x, -bounds.min.y, -center.z)
+        const template = new Group()
+        template.rotation.x = Math.PI / 2
+        template.add(scene)
+        this.template = template
+        this.shadowGeometry = new PlaneGeometry(3.8, 10.4)
+        this.shadowMaterial = new MeshBasicMaterial({ map: contactShadow(), transparent: true, depthWrite: false, opacity: .72, polygonOffset: true, polygonOffsetFactor: -1 })
+        this.trucks = Array.from({ length: MAX_DETAILED_TRUCKS }, () => {
           const truck = new Group()
-          truck.add(this.templates[0]!.clone(true), this.templates[1]!.clone(true))
-          truck.children[0]!.visible = true
-          truck.children[1]!.visible = false
-          truck.userData.slot = index
+          const shadow = new Mesh(this.shadowGeometry!, this.shadowMaterial!)
+          shadow.position.z = .035
+          truck.add(shadow, template.clone(true))
           this.scene.add(truck)
           return truck
         })
@@ -71,30 +101,28 @@ export class Truck3DLayer implements CustomLayerInterface {
   }
 
   render(_gl: WebGLRenderingContext | WebGL2RenderingContext, options: CustomRenderMethodInput) {
-    if (!this.renderer || !this.snapshot || !this.filters || !this.enabled || this.map.getZoom() < CLOSE_ZOOM || !this.templates.length) {
+    if (!this.renderer || !this.snapshot || !this.filters || !this.enabled || this.map.getZoom() < TRUCK_3D_ZOOM || !this.template) {
       this.trucks.forEach((truck) => { truck.visible = false })
       return
     }
-    const bounds = this.map.getBounds()
-    const visible = this.snapshot.vehicles.filter((vehicle) => this.filters!.vehicles && this.filters!.statuses.includes(vehicle.status) && bounds.contains(vehicle.position))
-    visible.sort((a, b) => Number(b.id === this.selectedId) - Number(a.id === this.selectedId))
-    const detailed = this.map.getZoom() >= DETAILED_ZOOM
+    const ids = threeDimensionalVehicleIds(this.map, this.snapshot, this.selectedId, this.filters)
+    const origin = MercatorCoordinate.fromLngLat(this.map.getCenter(), 0)
     this.trucks.forEach((truck, index) => {
-      const vehicle = visible[index]
+      const vehicle = this.snapshot!.vehicles.find((item) => item.id === ids[index])
       truck.visible = !!vehicle
       if (!vehicle) return
-      const geo = MercatorCoordinate.fromLngLat(vehicle.position, 0)
-      const scale = geo.meterInMercatorCoordinateUnits()
-      truck.position.set(geo.x, geo.y, geo.z)
-      truck.rotation.set(0, 0, Math.PI - vehicle.bearing * Math.PI / 180)
+      const coordinate = MercatorCoordinate.fromLngLat(vehicle.position, 0)
+      const scale = coordinate.meterInMercatorCoordinateUnits()
+      truck.position.set(coordinate.x - origin.x, coordinate.y - origin.y, coordinate.z)
+      // +Z in the GLB becomes geographic north after the Y-up conversion.
+      // Telemetry bearing is clockwise from north; map Y grows southward.
+      truck.rotation.set(0, 0, vehicle.bearing * Math.PI / 180)
       truck.scale.setScalar(scale)
-      // The GLB is Y up and its cab faces -Z. Reorient it into map coordinates.
-      truck.children.forEach((model, lod) => {
-        model.rotation.x = Math.PI / 2
-        model.visible = lod === (detailed && vehicle.id === this.selectedId ? 1 : 0)
-      })
     })
+    // Keep meter-scale geometry close to zero in the GPU's float32 coordinates.
+    // Without a camera-relative origin the model breaks apart above zoom 20.
     this.camera.projectionMatrix = new Matrix4().fromArray(options.defaultProjectionData.mainMatrix)
+      .multiply(new Matrix4().makeTranslation(origin.x, origin.y, 0))
     this.renderer.resetState()
     this.renderer.render(this.scene, this.camera)
     this.renderer.resetState()
@@ -104,20 +132,21 @@ export class Truck3DLayer implements CustomLayerInterface {
     this.removed = true
     this.trucks.forEach((truck) => this.scene.remove(truck))
     this.trucks = []
-    this.templates.forEach((template) => template.traverse((object) => {
+    this.template?.traverse((object) => {
       if (!(object instanceof Mesh)) return
       object.geometry.dispose()
       for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
         Object.values(material).forEach((value) => { if (value instanceof Texture) value.dispose() })
         material.dispose()
       }
-    }))
-    this.templates = []
+    })
+    this.template = null
+    this.shadowGeometry?.dispose()
+    this.shadowMaterial?.map?.dispose()
+    this.shadowMaterial?.dispose()
+    this.environment?.dispose()
+    this.environment = null
     this.renderer?.dispose()
-    this.ktx2?.dispose()
-    this.ktx2 = null
     this.renderer = null
   }
 }
-
-export const TRUCK_3D_ZOOM = CLOSE_ZOOM

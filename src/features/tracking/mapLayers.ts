@@ -2,7 +2,7 @@ import type { FeatureCollection, LineString, Point, Polygon } from 'geojson'
 import type { Map as MapLibre, GeoJSONSource } from 'maplibre-gl'
 import type { Coordinate, TrackingSnapshot, VehicleStatus } from '../../lib/data/tracking'
 import { routeSegments, type TrackingSimulation } from './simulation'
-import { TRUCK_3D_ZOOM } from './truck3d'
+export const TRUCK_3D_ZOOM = 17.25
 
 export interface TrackingLayers {
   vehicles: boolean
@@ -15,6 +15,23 @@ export interface TrackingLayers {
 
 const emptyCollection = (): FeatureCollection => ({ type: 'FeatureCollection', features: [] })
 const lastWorkerFilter = new WeakMap<MapLibre, string>()
+
+export function threeDimensionalVehicleIds(map: MapLibre, snapshot: TrackingSnapshot, selectedId: string | null, layers: TrackingLayers): string[] {
+  if (!layers.vehicles || map.getZoom() < TRUCK_3D_ZOOM) return []
+  const bounds = map.getBounds()
+  const center = map.getCenter()
+  const latitudeScale = Math.cos(center.lat * Math.PI / 180)
+  return snapshot.vehicles
+    .filter((vehicle) => layers.statuses.includes(vehicle.status) && bounds.contains(vehicle.position))
+    .sort((a, b) => {
+      if (a.id === selectedId) return -1
+      if (b.id === selectedId) return 1
+      const distance = (vehicle: typeof a) => ((vehicle.position[0] - center.lng) * latitudeScale) ** 2 + (vehicle.position[1] - center.lat) ** 2
+      return distance(a) - distance(b)
+    })
+    .slice(0, 1)
+    .map((vehicle) => vehicle.id)
+}
 
 function circle(center: Coordinate, radiusMeters: number): Coordinate[] {
   const points: Coordinate[] = []
@@ -70,7 +87,7 @@ export function installTrackingLayers(map: MapLibre, simulation: TrackingSimulat
   map.addLayer({ id: 'ecogrid-worker-core', type: 'circle', source: 'ecogrid-workers', paint: { 'circle-radius': 2, 'circle-color': ['match', ['get', 'shift'], 'on shift', '#95efb0', 'break', '#f2c36b', '#86988d'] } })
   map.addLayer({ id: 'ecogrid-vehicle-halo', type: 'circle', source: 'ecogrid-vehicles', paint: { 'circle-radius': 17, 'circle-color': ['match', ['get', 'status'], 'moving', '#58b6f3', 'loading', '#e1b566', 'stopped', '#95a7b7', '#ee8b7f'], 'circle-opacity': .16, 'circle-blur': .45 } })
   map.addLayer({ id: 'ecogrid-vehicle-hit', type: 'circle', source: 'ecogrid-vehicles', paint: { 'circle-radius': 18, 'circle-opacity': 0 } })
-  map.addLayer({ id: 'ecogrid-vehicle-icon', type: 'symbol', source: 'ecogrid-vehicles', layout: { 'icon-image': 'ecogrid-truck-icon', 'icon-size': 1.3, 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-allow-overlap': true } })
+  map.addLayer({ id: 'ecogrid-vehicle-icon', type: 'symbol', source: 'ecogrid-vehicles', filter: ['==', ['get', 'showMarker'], true], layout: { 'icon-image': 'ecogrid-truck-icon', 'icon-size': 1.3, 'icon-rotate': ['get', 'bearing'], 'icon-rotation-alignment': 'map', 'icon-allow-overlap': true } })
   const zones: FeatureCollection<Polygon> = { type: 'FeatureCollection', features: simulation.zones.map((zone) => ({ type: 'Feature', properties: { id: zone.id }, geometry: { type: 'Polygon', coordinates: [circle(zone.center, zone.radiusMeters)] } })) }
   ;(map.getSource('ecogrid-zones') as GeoJSONSource).setData(zones)
 }
@@ -85,8 +102,9 @@ function setVisibility(map: MapLibre, id: string, visible: boolean): void {
 }
 
 export function renderTrackingLayers(map: MapLibre, simulation: TrackingSimulation, snapshot: TrackingSnapshot, selectedId: string | null, layers: TrackingLayers, show3d = true): void {
+  const detailedIds = new Set(show3d ? threeDimensionalVehicleIds(map, snapshot, selectedId, layers) : [])
   const vehicles: FeatureCollection<Point> = { type: 'FeatureCollection', features: snapshot.vehicles.filter((vehicle) => layers.statuses.includes(vehicle.status)).map((vehicle) => ({
-    type: 'Feature', properties: { id: vehicle.id, bearing: vehicle.bearing, status: vehicle.status }, geometry: { type: 'Point', coordinates: vehicle.position },
+    type: 'Feature', properties: { id: vehicle.id, bearing: vehicle.bearing, status: vehicle.status, showMarker: !detailedIds.has(vehicle.id) }, geometry: { type: 'Point', coordinates: vehicle.position },
   })) }
   setSource(map, 'ecogrid-vehicles', vehicles)
   const workerFilter = layers.workerShifts.join('|')
@@ -105,7 +123,7 @@ export function renderTrackingLayers(map: MapLibre, simulation: TrackingSimulati
     setSource(map, id, data)
   }
   for (const id of ['ecogrid-vehicle-halo', 'ecogrid-vehicle-hit']) setVisibility(map, id, layers.vehicles)
-  setVisibility(map, 'ecogrid-vehicle-icon', layers.vehicles && (!show3d || map.getZoom() < TRUCK_3D_ZOOM))
+  setVisibility(map, 'ecogrid-vehicle-icon', layers.vehicles)
   for (const id of ['ecogrid-worker-halo', 'ecogrid-worker-core']) setVisibility(map, id, layers.workers)
   for (const id of ['ecogrid-route-remaining', 'ecogrid-route-completed']) setVisibility(map, id, layers.routes)
   for (const id of ['ecogrid-zone-fill', 'ecogrid-zone-line']) setVisibility(map, id, layers.geofences)
