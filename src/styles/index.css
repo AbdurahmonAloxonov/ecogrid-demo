@@ -5,9 +5,9 @@ html { scroll-behavior: smooth; }
 body { margin: 0; min-width: 320px; }
 button, a { -webkit-tap-highlight-color: transparent; }
 button { cursor: pointer; }
-:focus-visible { outline: 2px solid #4ade80; outline-offset: 3px; }
-::selection { background: #3cb76b; color: #101512; }
-.maplibregl-ctrl-group { background: #1c2a20 !important; }
+:focus-visible { outline: 2px solid #69b9ff; outline-offset: 3px; }
+::selection { background: #4388bb; color: #0a1019; }
+.maplibregl-ctrl-group { background: #142132 !important; }
 .maplibregl-ctrl-group button { filter: invert(1); }
 .maplibregl-ctrl-bottom-left { bottom: 128px; left: 10px; }
 .report-chart-print, .report-table-head-print { display: none; }
@@ -25,3 +25,12 @@ button { cursor: pointer; }
   .report-print .overflow-x-auto { overflow: visible !important; }
   .report-print section, .report-print table, .report-print tr { break-inside: avoid; }
 }
+
+.admin-shell { background: #0a1019; color: #e6edf5; }
+.admin-shell aside { background: #0d1521; }
+.admin-shell main { background: #0a1019; }
+.admin-shell table tbody tr:hover { background-color: rgba(79, 157, 219, .07); }
+.admin-shell table th { letter-spacing: .1em; }
+.admin-shell input[type=range], .admin-shell input[type=checkbox] { accent-color: #65b7ee; }
+.maplibregl-ctrl-group { border: 1px solid #35495d !important; box-shadow: 0 10px 28px #0005 !important; }
+.maplibregl-ctrl-group button { border-color: #35495d !important; }
