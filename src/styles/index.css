@@ -10,4 +10,18 @@ button { cursor: pointer; }
 .maplibregl-ctrl-group { background: #1c2a20 !important; }
 .maplibregl-ctrl-group button { filter: invert(1); }
 .maplibregl-ctrl-bottom-left { bottom: 128px; left: 10px; }
+.report-chart-print, .report-table-head-print { display: none; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+@media print {
+  @page { size: A4; margin: 14mm; }
+  html, body, #root, #root > div, #root > div > div, main, .report-print { width: 100% !important; max-width: 100% !important; min-width: 0 !important; }
+  body, main, .report-print { background: white !important; color: #111 !important; }
+  aside, header, nav, .report-print button, .report-controls, main > div:first-child { display: none !important; }
+  #root > div > div, main { min-height: 0 !important; padding: 0 !important; margin: 0 !important; }
+  .report-print * { background-color: transparent !important; color: #111 !important; box-shadow: none !important; }
+  .report-chart-screen { display: none !important; }
+  .report-chart-print { display: block !important; width: 100% !important; }
+  .report-table-head-print { display: grid !important; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid #999; padding: 6px 10px; font-size: 10px; font-weight: 700; }
+  .report-print .overflow-x-auto { overflow: visible !important; }
+  .report-print section, .report-print table, .report-print tr { break-inside: avoid; }
+}

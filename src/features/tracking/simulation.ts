@@ -1,5 +1,6 @@
 import type { GeoJSONFeature } from 'maplibre-gl'
-import type { Coordinate, OperationalZone, RoadRoute, TrackingEvent, TrackingSnapshot, VehicleStatus, VehicleTelemetry, WorkerTelemetry } from '../../lib/data/tracking'
+import type { Coordinate, OperationalZone, RoadRoute, TrackingEvent, TrackingSnapshot, VehicleTelemetry, WorkerTelemetry } from '../../lib/data/tracking'
+import { vehicleId, workerId, vehicleStatus, workerShift, workersSeed } from '../../lib/data/operations'
 
 const EARTH_METERS = 6_371_000
 const DRIVABLE = new Set(['primary', 'secondary', 'tertiary', 'minor', 'service', 'trunk', 'motorway'])
@@ -92,13 +93,6 @@ export function advanceSimulation(simulation: TrackingSimulation, deltaSeconds: 
   seekSimulation(simulation, (simulation.timeSeconds + deltaSeconds * speed) % SIMULATION_DURATION)
 }
 
-function vehicleStatus(index: number): VehicleStatus {
-  if (index >= 28) return 'maintenance'
-  if (index >= 25) return 'loading'
-  if (index >= 21) return 'stopped'
-  return 'moving'
-}
-
 function vehicleAt(simulation: TrackingSimulation, index: number): VehicleTelemetry {
   const route = simulation.routes[index]!
   const zone = simulation.zones[Math.floor(index / 10)]!
@@ -111,7 +105,7 @@ function vehicleAt(simulation: TrackingSimulation, index: number): VehicleTeleme
   const position = pointAlongRoute(route, meters)
   const routeProgress = meters / route.lengthMeters
   return {
-    id: `EG-${String(index + 1).padStart(3, '0')}`, routeId: route.id, zoneId: zone.id,
+    id: vehicleId(index), routeId: route.id, zoneId: zone.id,
     position: position.position, bearing: outbound ? position.bearing : (position.bearing + 180) % 360,
     speedKph: status === 'moving' ? nominalSpeed : 0,
     fuelPercent: Math.max(14, Math.round(91 - index % 12 * 3 - movementSeconds / 85)),
@@ -122,13 +116,12 @@ function vehicleAt(simulation: TrackingSimulation, index: number): VehicleTeleme
 }
 
 function workerAt(simulation: TrackingSimulation, index: number): WorkerTelemetry {
-  const route = simulation.routes[(index * 7) % simulation.routes.length]!
+  const zoneIndex = Math.floor(index / 17) % 3
+  const route = simulation.routes[zoneIndex * 10 + index % 10]!
   const position = pointAlongRoute(route, route.lengthMeters * ((index * 13 % 83) + 8) / 100).position
-  const zone = [...simulation.zones].sort((left, right) => distanceMeters(position, left.center) - distanceMeters(position, right.center))[0]!
   return {
-    id: `SIM-W${String(index + 1).padStart(3, '0')}`,
-    position, zoneId: zone.id, facility: `Demo facility ${zone.id.at(-1)}`,
-    shift: index % 10 === 0 ? 'off shift' : index % 7 === 0 ? 'break' : 'on shift',
+    id: workerId(index), position, zoneId: simulation.zones[zoneIndex]!.id, facility: workersSeed[index]!.facilityId,
+    shift: workerShift(index),
   }
 }
 

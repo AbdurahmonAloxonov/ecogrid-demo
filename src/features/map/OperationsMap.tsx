@@ -3,7 +3,9 @@ import { Map as MapLibre, NavigationControl, setWorkerUrl, type MapLayerMouseEve
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { Box, Layers3, Map as MapIcon, TriangleAlert } from 'lucide-react'
-import type { TrackingSnapshot, WorkerTelemetry } from '../../lib/data/tracking'
+import { useLocation } from 'react-router-dom'
+import type { TrackingSnapshot } from '../../lib/data/tracking'
+import { projectTracking, useOperationsStore } from '../../lib/store/operations'
 import { TrackingConsole } from '../tracking/TrackingConsole'
 import { installTrackingLayers, renderTrackingLayers, type TrackingLayers } from '../tracking/mapLayers'
 import { advanceSimulation, createTrackingSimulation, extractRoadRoutes, seekSimulation, snapshotSimulation, type TrackingSimulation } from '../tracking/simulation'
@@ -56,6 +58,9 @@ function colorizeMap(map: MapLibre) {
 }
 
 export default function OperationsMap() {
+  const location = useLocation()
+  const targetVehicle = new URLSearchParams(location.search).get('vehicle')
+  const targetWorker = new URLSearchParams(location.search).get('worker')
   const container = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MapLibre | null>(null)
   const simulationRef = useRef<TrackingSimulation | null>(null)
@@ -75,7 +80,8 @@ export default function OperationsMap() {
   const [paused, setPaused] = useState(false)
   const [speed, setSpeed] = useState(1)
   const [following, setFollowing] = useState(false)
-  const [selectedWorker, setSelectedWorker] = useState<WorkerTelemetry | null>(null)
+  const [selectedWorkerId, setSelectedWorkerId] = useState<string | null>(null)
+  const selectedWorker = snapshot?.workers.find((worker) => worker.id === selectedWorkerId) ?? null
 
   const updateLayers = (next: TrackingLayers) => { layersRef.current = next; setLayers(next) }
   const selectVehicle = (id: string | null) => {
@@ -92,7 +98,9 @@ export default function OperationsMap() {
     const simulation = simulationRef.current
     if (!simulation) return
     seekSimulation(simulation, seconds)
-    setSnapshot(snapshotSimulation(simulation))
+    const next = projectTracking(snapshotSimulation(simulation), useOperationsStore.getState())
+    useOperationsStore.getState().publishTracking(next)
+    setSnapshot(next)
   }
 
   useEffect(() => {
@@ -153,22 +161,38 @@ export default function OperationsMap() {
             const simulation = createTrackingSimulation(routes)
             simulationRef.current = simulation
             installTrackingLayers(map, simulation)
-            const firstSnapshot = snapshotSimulation(simulation)
-            renderTrackingLayers(map, simulation, firstSnapshot, null, layersRef.current)
+            const firstSnapshot = projectTracking(snapshotSimulation(simulation), useOperationsStore.getState())
+            useOperationsStore.getState().publishTracking(firstSnapshot)
+            if (targetVehicle && firstSnapshot.vehicles.some((vehicle) => vehicle.id === targetVehicle)) {
+              selectedRef.current = targetVehicle
+              setSelectedId(targetVehicle)
+              const vehicle = firstSnapshot.vehicles.find((item) => item.id === targetVehicle)!
+              map.easeTo({ center: vehicle.position, zoom: 16.2, duration: 700 })
+            }
+            if (targetWorker) {
+              const worker = firstSnapshot.workers.find((item) => item.id === targetWorker)
+              if (worker) {
+                layersRef.current = { ...layersRef.current, workers: true }
+                setLayers(layersRef.current)
+                setSelectedWorkerId(worker.id)
+                map.easeTo({ center: worker.position, zoom: 16.2, duration: 700 })
+              }
+            }
+            renderTrackingLayers(map, simulation, firstSnapshot, selectedRef.current, layersRef.current)
             setSnapshot(firstSnapshot)
             const frame = (time: number) => {
               if (!simulationRef.current) return
               if (!pausedRef.current && lastFrame) advanceSimulation(simulation, Math.min((time - lastFrame) / 1000, 5), speedRef.current)
               lastFrame = time
               if (time - lastRender > 90) {
-                const next = snapshotSimulation(simulation)
+                const next = projectTracking(snapshotSimulation(simulation), useOperationsStore.getState())
                 renderTrackingLayers(map, simulation, next, selectedRef.current, layersRef.current)
                 if (followingRef.current && selectedRef.current) {
                   const vehicle = next.vehicles.find((item) => item.id === selectedRef.current)
                   if (vehicle) map.jumpTo({ center: vehicle.position, bearing: vehicle.bearing - 20 })
                 }
                 lastRender = time
-                if (time - lastUi > 500) { setSnapshot(next); lastUi = time }
+                if (time - lastUi > 500) { useOperationsStore.getState().publishTracking(next); setSnapshot(next); lastUi = time }
               }
               animationFrame = requestAnimationFrame(frame)
             }
@@ -195,7 +219,7 @@ export default function OperationsMap() {
     map.on('click', 'ecogrid-worker-halo', (event) => {
       const id = event.features?.[0]?.properties?.id
       const simulation = simulationRef.current
-      if (typeof id === 'string' && simulation) setSelectedWorker(snapshotSimulation(simulation).workers.find((worker) => worker.id === id) ?? null)
+      if (typeof id === 'string' && simulation) setSelectedWorkerId(id)
     })
     const onContextLost = () => {
       setError('WebGL 2 context was lost. Showing the 2D raster fallback.')
@@ -211,7 +235,7 @@ export default function OperationsMap() {
       map.remove()
       mapRef.current = null
     }
-  }, [webgl2Available])
+  }, [webgl2Available, targetVehicle, targetWorker])
 
   useEffect(() => {
     const map = mapRef.current
@@ -240,7 +264,7 @@ export default function OperationsMap() {
       <div ref={container} className={`h-full w-full ${rasterVisible ? 'invisible' : ''}`} aria-label="Interactive Tashkent vector map with streets, parks, labels and building footprints" />
       {rasterVisible && <div className="absolute inset-0"><iframe title="Tashkent 2D OpenStreetMap fallback" src={RASTER_FALLBACK} className="h-full w-full border-0" loading="lazy" referrerPolicy="no-referrer" /><div className="absolute top-4 left-4 max-w-sm rounded-md border border-amber-300/30 bg-[#16231c]/95 p-3 text-xs text-amber-100 shadow-xl">2D raster fallback · OpenStreetMap. The themed vector view requires WebGL 2 and OpenFreeMap tiles.</div></div>}
       {!rasterVisible && snapshot && <TrackingConsole snapshot={snapshot} selectedId={selectedId} onSelect={selectVehicle} layers={layers} onLayers={updateLayers} paused={paused} onPaused={togglePaused} speed={speed} onSpeed={changeSpeed} onSeek={seek} following={following} onFollow={toggleFollow} />}
-      {!rasterVisible && selectedWorker && <div className="absolute bottom-28 left-3 z-20 rounded-md border border-emerald-300/25 bg-[#122118]/95 p-3 text-xs shadow-xl sm:left-5"><div className="flex justify-between gap-6"><strong>{selectedWorker.id} · simulated worker</strong><button type="button" onClick={() => setSelectedWorker(null)} aria-label="Close worker details">×</button></div><p className="mt-1 text-[#bdd0bf]">{selectedWorker.shift} · {selectedWorker.zoneId}</p><p className="text-[#8da994]">{selectedWorker.facility}</p></div>}
+      {!rasterVisible && selectedWorker && <div className="absolute bottom-28 left-3 z-20 rounded-md border border-emerald-300/25 bg-[#122118]/95 p-3 text-xs shadow-xl sm:left-5"><div className="flex justify-between gap-6"><strong>{selectedWorker.id} · simulated worker</strong><button type="button" onClick={() => setSelectedWorkerId(null)} aria-label="Close worker details">×</button></div><p className="mt-1 text-[#bdd0bf]">{selectedWorker.shift} · {selectedWorker.zoneId}</p><p className="text-[#8da994]">{selectedWorker.facility}</p></div>}
       {!rasterVisible && <div className="pointer-events-none absolute top-[110px] left-3 max-w-[220px] rounded-md border border-white/15 bg-[#142019]/90 p-2.5 text-[10px] shadow-xl backdrop-blur sm:left-5"><div className="flex items-center gap-2 font-bold text-emerald-300"><Layers3 size={13} /> {mode === '3d' ? '3D mapped buildings' : '2D mapped footprints'}</div><p className="mt-1 leading-4 text-[#a8bdab]">{mode === '3d' ? 'Green: tile-derived height; ochre: 5 m assumed. Height provenance is unverified.' : 'Real footprints; no extrusions.'}</p></div>}
       {!rasterVisible && !verification && !error && <div role="status" className="absolute bottom-4 left-4 rounded bg-[#142019]/90 px-3 py-2 text-[11px] text-[#c0d2c0] shadow">Loading Tashkent vector tiles and checking source layers…</div>}
       {selectedBuilding && !rasterVisible && <div className="absolute right-4 bottom-16 max-w-[260px] rounded-md border border-white/15 bg-[#142019]/95 p-4 text-xs shadow-xl"><p className="font-semibold text-white">Building footprint</p><p className="mt-2 text-[#b6c9b8]">Tile-derived height: {selectedBuilding.height === null ? 'unavailable' : `${selectedBuilding.height} m`}</p><p className="mt-1 text-amber-200">{selectedBuilding.estimated ? 'Assumed estimate / unverified' : 'Source-derived; measurement provenance unverified'}</p></div>}
