@@ -7,6 +7,7 @@
 - Phase 03 tracking lives in `src/features/tracking`: `simulation.ts` derives deterministic telemetry from real road vector features, `mapLayers.ts` owns MapLibre sources/layers, and `TrackingConsole.tsx` owns controls. Never replace road-bound movement with straight-line or invented geometry.
 - Phase 05 copilot rules and the future provider contract live in `src/lib/ai`; local PDF/TXT extraction and analysis live in `src/lib/documents`. Keep operational calculations tied to the shared store/selectors. Do not add browser-side model credentials or document uploads.
 - Admin routes live under `/admin`; the public site lives at `/`. Keep map and future heavy 3D experiences lazy-loaded.
+- Phase 06 public storytelling lives in `src/features/sections/PublicHome.tsx` and its route-local CSS. The two industrial photos in `src/assets/public` are generated conceptual images; the admin overview image is an actual Chrome capture. Do not present them as real facilities or live data.
 
 ## Design rules
 - Premium industrial technology, not stock dashboard templates: graphite backgrounds, muted mineral neutrals, emerald signal color, fine borders, deliberate typography and restrained charts.
@@ -28,9 +29,9 @@
 2. Complete Phase 03 proof: road-bound simulated fleet/workforce, playback, sectors, filters and command map.
 3. Phase 04 demo implementation: executive overview, fleet, workforce, collection, facilities, products and reports share deterministic records and a session-only store. Tracking snapshots feed fleet/workforce views and current KPIs; collection and batch edits feed material metrics and reports. Automated DOM and data-flow tests pass. Browser visual QA remains unverified because no controllable browser was available in the review environment.
 4. Phase 05 demo implementation: the assistant calculates supported answers from the current operations store with rule provenance, history, tables/charts and module links. Documents accepts local PDF/TXT files, extracts actual text, provides preview/search/metadata/keywords/extractive summaries/report download/deletion, and states when OCR would be needed. PDF.js loads only on PDF selection. Automated calculations, validation and synthetic PDF extraction tests pass; headless Chrome verified route rendering, a collection answer, TXT/PDF extraction and deletion.
-5. Next: backend integration with versioned contracts, payload validation, identity/permissions, government data governance and observability.
-6. Later: production operational workflows and real telemetry pipeline with capacity, provenance, privacy and failure-state verification.
-7. Later: public storytelling with measured Three/R3F/GSAP enhancement and accessible static fallback.
+5. Phase 06 public experience: cinematic photographic hero, oversized editorial copy, GSAP/ScrollTrigger scroll reveals, sticky five-stage material narrative with pointer depth, authentic admin preview, functional navigation and closing CTA. Desktop and mobile Chrome captures were reviewed; mobile has no horizontal overflow. No licensed machinery model is included in the project, so the allowed layered-photography fallback is used rather than fabricated 3D equipment.
+6. Next: backend integration with versioned contracts, payload validation, identity/permissions, government data governance and observability.
+7. Later: production operational workflows and real telemetry pipeline with capacity, provenance, privacy and failure-state verification.
 
 ## Current limitations
 - Phase 04 is a simulated operations proof. Edits disappear on reload; reports export local demo records. There is no backend, real telemetry, customer CRM, authentication or authorization.

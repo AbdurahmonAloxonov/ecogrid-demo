@@ -1,30 +1,70 @@
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Factory, Network, Recycle, Route } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { SimulationBadge } from '../../components/SimulationBadge'
+import { ArrowDown, ArrowUpRight, MoveUpRight } from 'lucide-react'
+import heroImage from '../../assets/public/recycling-hero.webp'
+import recoveryImage from '../../assets/public/material-recovery.webp'
+import adminImage from '../../assets/public/admin-overview.webp'
+import './public.css'
+
+const stages = [
+  { label: 'Collection', title: 'The first move matters.', body: 'Material enters the system through coordinated collection. Every route, load and handoff has a place in the operational picture.' },
+  { label: 'Smart logistics', title: 'Movement with intent.', body: 'Fleet and workforce activity become visible together, connecting field decisions with the facilities that receive each stream.' },
+  { label: 'Processing', title: 'Engineered for recovery.', body: 'At the plant, material is sorted and processed through a sequence designed to retain value rather than lose it.' },
+  { label: 'Recovery', title: 'Value is separated out.', body: 'Recovered output is linked back to intake and processing records, so the story of each material can be followed.' },
+  { label: 'Manufacturing', title: 'A new beginning.', body: 'Recycled material returns as product inventory. The cycle continues as an industrial system, not a single disposal event.' },
+]
 
 export default function PublicHome() {
-  return (
-    <main>
-      <section className="relative isolate mx-auto grid min-h-[690px] max-w-[1440px] overflow-hidden border-x border-white/5 lg:grid-cols-[1.05fr_.95fr]">
-        <div className="relative z-10 flex flex-col justify-center px-6 py-20 lg:px-12 lg:py-28">
-          <p className="mb-8 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[.22em] text-emerald-400"><span className="h-px w-9 bg-emerald-400" /> Infrastructure for a circular future</p>
-          <h1 className="max-w-[720px] text-[clamp(3.3rem,6vw,6.7rem)] leading-[.99] font-semibold tracking-[-.065em]">Waste is a<br /><span className="text-emerald-400">resource</span><span className="text-[#8d9d91]"> in the</span><br />right system<span className="text-emerald-400">.</span></h1>
-          <p className="mt-8 max-w-[540px] text-base leading-8 text-[#aab8ae]">A connected operating layer for collection, recovery and measurable impact. Built to help industry and public partners see the whole system clearly.</p>
-          <div className="mt-11 flex flex-wrap items-center gap-5"><Link to="/admin" className="inline-flex items-center gap-4 rounded-md bg-emerald-400 px-6 py-4 text-sm font-bold text-[#10231c] hover:bg-emerald-300">Explore the platform <ArrowUpRight size={18} /></Link><a href="#platform" className="inline-flex items-center gap-2 text-sm font-medium text-white hover:text-emerald-400">Discover the system <ArrowRight size={16} /></a></div>
-          <div className="mt-16"><SimulationBadge /></div>
-        </div>
-        <div className="relative min-h-[420px] overflow-hidden border-t border-white/10 bg-[#17241d] lg:border-t-0 lg:border-l">
-          <div className="absolute inset-0 opacity-70 [background-image:linear-gradient(rgba(119,194,148,.10)_1px,transparent_1px),linear-gradient(90deg,rgba(119,194,148,.10)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_80%)]" />
-          <div className="absolute top-[15%] left-[12%] size-[65%] rounded-full border border-emerald-300/10 shadow-[0_0_0_50px_rgba(82,191,123,.03),0_0_0_110px_rgba(82,191,123,.025),0_0_0_170px_rgba(82,191,123,.02)]" />
-          <div className="absolute top-[16%] left-[10%] flex h-[65%] w-[75%] rotate-[-19deg] items-center justify-center rounded-[50%] border border-emerald-400/25 shadow-[inset_0_0_80px_rgba(76,196,122,.08)]"><div className="flex h-[70%] w-[72%] items-center justify-center rounded-[50%] border border-emerald-400/35"><div className="grid size-[56%] place-items-center rounded-full border border-emerald-400/50 bg-emerald-400/10 shadow-[0_0_80px_rgba(72,214,123,.14)]"><Recycle className="size-20 text-emerald-300/80" strokeWidth={.75} /></div></div></div>
-          <div className="absolute top-[16%] right-[8%] rounded border border-emerald-300/25 bg-[#16231c]/85 px-4 py-3 text-xs shadow-xl"><span className="block text-[#a6b8a9]">RESOURCE FLOW</span><span className="mt-1 block text-lg font-semibold text-emerald-300">↗ Optimized</span></div>
-          <div className="absolute bottom-[15%] left-[7%] rounded border border-white/15 bg-[#16231c]/90 px-4 py-3 text-xs shadow-xl"><span className="block text-[#a6b8a9]">NETWORK STATUS</span><span className="mt-1 block font-semibold text-white">Connected systems <span className="text-emerald-400">●</span></span></div>
-          <div className="absolute right-6 bottom-6 text-[10px] tracking-[.2em] text-emerald-200/40">SYSTEM VISUALIZATION / CONCEPT 01</div>
-        </div>
-      </section>
-      <section id="platform" className="border-y border-white/10 bg-[#141c17]"><div className="mx-auto grid max-w-[1440px] gap-8 px-6 py-10 md:grid-cols-3 lg:px-12"><div className="flex items-center gap-4"><Route className="text-emerald-400" /><span className="text-sm text-[#c1cfc3]">Connected collection</span></div><div className="flex items-center gap-4"><Factory className="text-emerald-400" /><span className="text-sm text-[#c1cfc3]">Intelligent recovery</span></div><div className="flex items-center gap-4"><Network className="text-emerald-400" /><span className="text-sm text-[#c1cfc3]">Transparent reporting</span></div></div></section>
-      <section id="approach" className="mx-auto grid max-w-[1440px] gap-12 px-6 py-24 lg:grid-cols-2 lg:px-12"><div><p className="text-xs font-bold uppercase tracking-[.2em] text-emerald-400">01 / The operating layer</p><h2 className="mt-6 max-w-lg text-4xl font-semibold tracking-[-.045em] md:text-5xl">From fragmented operations to one coherent picture.</h2></div><div className="flex flex-col justify-between"><p className="max-w-xl text-lg leading-8 text-[#9faf9f]">ECOGRID brings field activity, facilities and material flows into a shared view. This first release demonstrates the architecture and visual language—not a live service.</p><Link to="/admin" className="mt-8 inline-flex items-center gap-3 self-start border-b border-emerald-400 pb-2 text-sm font-semibold text-emerald-400">View operational preview <ArrowDownRight size={18} /></Link></div></section>
-      <section id="impact" className="border-t border-white/10 bg-[#19231c]"><div className="mx-auto flex max-w-[1440px] flex-col justify-between gap-6 px-6 py-12 md:flex-row md:items-center lg:px-12"><p className="max-w-2xl text-2xl font-medium tracking-tight">Better decisions begin with a system you can see.</p><span className="text-xs uppercase tracking-[.18em] text-[#95a998]">Industrial intelligence / Public accountability</span></div></section>
-    </main>
-  )
+  const hero = useRef<HTMLElement>(null)
+  const process = useRef<HTMLElement>(null)
+  const [activeStage, setActiveStage] = useState(0)
+  const [motionEnabled, setMotionEnabled] = useState(() => typeof window === 'undefined' || !window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  useEffect(() => {
+    if (!window.matchMedia) return
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const update = () => setMotionEnabled(!media.matches)
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
+  useEffect(() => {
+    if (!motionEnabled) return
+    let disposed = false
+    let cleanup = () => {}
+    void Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([{ gsap }, { ScrollTrigger }]) => {
+      if (disposed) return
+      gsap.registerPlugin(ScrollTrigger)
+      const context = gsap.context(() => {
+        gsap.fromTo('.hero-reveal', { y: 45 }, { y: 0, duration: 1.15, stagger: .11, ease: 'power3.out', delay: .15 })
+        gsap.to('.public-hero-image', { yPercent: 18, ease: 'none', scrollTrigger: { trigger: hero.current, start: 'top top', end: 'bottom top', scrub: true } })
+        gsap.fromTo('.vision-line', { yPercent: 35, opacity: .2 }, { yPercent: 0, opacity: 1, stagger: .15, scrollTrigger: { trigger: '#vision', start: 'top 75%', end: 'center center', scrub: 1 } })
+        gsap.fromTo('.platform-screen', { y: 90, rotateX: 8, opacity: .5 }, { y: 0, rotateX: 0, opacity: 1, scrollTrigger: { trigger: '#platform', start: 'top 80%', end: 'center 55%', scrub: 1 } })
+        process.current?.querySelectorAll('.process-step').forEach((element, index) => {
+          ScrollTrigger.create({ trigger: element, start: 'top center', end: 'bottom center', onEnter: () => setActiveStage(index), onEnterBack: () => setActiveStage(index) })
+        })
+      })
+      cleanup = () => context.revert()
+    })
+    return () => { disposed = true; cleanup() }
+  }, [motionEnabled])
+  const moveHero = (event: React.PointerEvent<HTMLElement>) => {
+    if (!motionEnabled || event.pointerType === 'touch') return
+    hero.current?.style.setProperty('--pointer-x', `${(event.clientX / window.innerWidth - .5) * 18}px`)
+    hero.current?.style.setProperty('--pointer-y', `${(event.clientY / window.innerHeight - .5) * 14}px`)
+  }
+  return <main className="public-main">
+    <section ref={hero} className="public-hero" onPointerMove={moveHero} aria-labelledby="hero-title">
+      <img className="public-hero-image" src={heroImage} alt="Conceptual image of a large recycling facility and conveyor system" fetchPriority="high" />
+      <div className="public-hero-shade" /><div className="public-hero-grain" aria-hidden="true" />
+      <div className="public-hero-content"><p className="public-eyebrow hero-reveal"><span className="public-eyebrow-line" /> Circular industry, engineered</p><h1 id="hero-title" className="public-hero-title hero-reveal">WASTE IS<br /><em>NOT</em> THE<br />END<span className="emerald-dot">.</span></h1><div className="public-hero-bottom hero-reveal"><p>Engineering the future<br />of circular industry.</p><div className="public-hero-actions"><a href="#process" className="public-button public-button-bright">Explore operations <ArrowDown size={17} /></a><Link to="/admin" className="public-button public-button-outline">Live command center <ArrowUpRight size={17} /></Link></div></div></div>
+      <div className="public-hero-side" aria-hidden="true">MATERIAL NEVER STOPS MOVING <span>—</span> ECOGRID / CONCEPT EXPERIENCE</div><a href="#vision" className="public-scroll-cue">Scroll to discover <span aria-hidden="true">↓</span></a><span className="public-hero-caption">Conceptual industrial imagery · not a real ECOGRID site</span>
+    </section>
+
+    <section id="vision" className="public-vision"><div className="public-section-index"><span>01 / VISION</span><span>THE CIRCULAR IMPERATIVE</span></div><div className="public-vision-copy"><p className="public-kicker">A different way to see waste</p><h2><span className="vision-line">What leaves one</span><span className="vision-line">system can become</span><span className="vision-line public-outline-text">the beginning</span><span className="vision-line">of another.</span></h2><p className="public-vision-aside">ECOGRID imagines a connected operating layer for the full material journey—from the street to the plant to the next product.</p></div><div className="public-vision-rule"><span>COLLECT</span><span>MOVE</span><span>RECOVER</span><span>MAKE AGAIN</span></div></section>
+
+    <section id="process" ref={process} className="public-process"><div className="public-section-index"><span>02 / THE PROCESS</span><span>ONE CONTINUOUS SYSTEM</span></div><div className="public-process-heading"><p className="public-kicker">The material journey</p><h2>FROM ENDPOINT<br /><em>TO INFINITE LOOP.</em></h2><p>Five connected movements. One clearer view of what happens next.</p></div><div className="public-process-grid"><div className="public-process-visual" onPointerMove={(event) => { if (!motionEnabled) return; const box = event.currentTarget.getBoundingClientRect(); event.currentTarget.style.setProperty('--depth-x', `${(event.clientX - box.left) / box.width * 16 - 8}px`); event.currentTarget.style.setProperty('--depth-y', `${(event.clientY - box.top) / box.height * 12 - 6}px`) }}><div className="public-process-depth"><img src={recoveryImage} alt="Conceptual close view of recovered material on an industrial conveyor" loading="lazy" /><div className="public-process-photo-shade" /><div className="public-process-frame" /></div><div className="public-process-visual-top"><span>PROCESS / {String(activeStage + 1).padStart(2, '0')}</span><span>INTERACTIVE PHOTO STUDY</span></div><div className="public-process-visual-bottom"><span>{stages[activeStage]?.label}</span><span className="public-process-progress">{stages.map((stage, index) => <button key={stage.label} type="button" className={index === activeStage ? 'active' : ''} onClick={() => { setActiveStage(index); document.getElementById(`stage-${index}`)?.scrollIntoView({ behavior: motionEnabled ? 'smooth' : 'instant', block: 'center' }) }} aria-label={`View ${stage.label} stage`} aria-current={index === activeStage ? 'step' : undefined} />)}</span></div></div><div className="public-process-steps">{stages.map((stage, index) => <article id={`stage-${index}`} key={stage.label} className={index === activeStage ? 'process-step active' : 'process-step'}><span className="process-step-number">{String(index + 1).padStart(2, '0')} / {String(stages.length).padStart(2, '0')}</span><div><p>{stage.label}</p><h3>{stage.title}</h3><span>{stage.body}</span></div></article>)}</div></div><p className="public-photo-note">The spatial process study uses original conceptual imagery. No real facility or machinery model is represented.</p></section>
+
+    <section id="platform" className="public-platform"><div className="public-section-index"><span>03 / THE PLATFORM</span><span>FROM PHYSICAL FLOW TO DIGITAL CLARITY</span></div><div className="public-platform-intro"><div><p className="public-kicker">Built to make the system visible</p><h2>THE OPERATION<br /><em>HAS A PULSE.</em></h2></div><p>Explore a functioning proof of concept that connects simulated fleet, workforce, collection, facilities, reports and local document analysis.</p></div><div className="public-platform-showcase"><div className="public-platform-glow" /><img className="platform-screen" src={adminImage} alt="Actual ECOGRID simulated operations dashboard screenshot" loading="lazy" /><span className="public-screen-label">ACTUAL DEMO INTERFACE <span>·</span> SIMULATED RECORDS</span></div><div className="public-platform-modules"><Link to="/admin/map"><span>01</span>3D GIS command map<MoveUpRight size={18} /></Link><Link to="/admin/fleet"><span>02</span>Fleet and workforce<MoveUpRight size={18} /></Link><Link to="/admin/reports"><span>03</span>Operational intelligence<MoveUpRight size={18} /></Link><Link to="/admin/documents"><span>04</span>Local document analysis<MoveUpRight size={18} /></Link></div><Link to="/admin" className="public-button public-button-bright public-platform-cta">Open the live admin demonstration <ArrowUpRight size={18} /></Link><p className="public-demo-note">Live interface demonstration, simulated data. No production telemetry, connected AI model or customer records.</p></section>
+
+    <section className="public-close"><img src={heroImage} alt="" loading="lazy" aria-hidden="true" /><div className="public-close-shade" /><div className="public-close-content"><div className="public-section-index"><span>04 / THE NEXT CYCLE</span><span>INDUSTRY IN MOTION</span></div><p className="public-kicker">A new industrial perspective</p><h2>THE FUTURE<br />IS <em>CIRCULAR.</em></h2><p>See the material. See the movement. See what becomes possible when the whole system connects.</p><Link to="/admin" className="public-button public-button-bright">Explore the platform <ArrowUpRight size={18} /></Link></div></section>
+  </main>
 }
