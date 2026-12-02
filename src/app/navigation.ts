@@ -10,7 +10,7 @@ export interface AdminSection {
 
 export const adminSections: AdminSection[] = [
   { path: '/admin', label: 'Overview', icon: LayoutDashboard, group: 'Workspace', description: 'A consolidated picture of network performance.' },
-  { path: '/admin/map', label: 'Live 3D Map', icon: Map, group: 'Workspace', description: 'Spatial view of the collection and recovery network.' },
+  { path: '/admin/map', label: 'Live 3D Map', icon: Map, group: 'Workspace', description: 'Tashkent geography with simulated road-bound fleet and workforce tracking.' },
   { path: '/admin/fleet', label: 'Fleet', icon: Truck, group: 'Operations', description: 'Vehicles, utilization and service readiness.' },
   { path: '/admin/workforce', label: 'Workforce', icon: Users, group: 'Operations', description: 'Teams, shifts and field coordination.' },
   { path: '/admin/collection', label: 'Waste Collection', icon: ClipboardList, group: 'Operations', description: 'Routes, collection volumes and service coverage.' },

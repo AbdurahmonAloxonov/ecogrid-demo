@@ -4,6 +4,7 @@
 - This repository is a proof of concept, not a production government system. Keep every simulated value visibly labeled.
 - `src/app` owns routing; `src/layouts` owns separate public/admin shells; `src/features` owns page-specific presentation; `src/components` holds shared visual primitives.
 - `src/lib/data` owns central contracts and deterministic mock fixtures; `src/lib/api` owns REST transport and provider interfaces; `src/lib/realtime` owns future event contracts. Views must not embed transport logic.
+- Phase 03 tracking lives in `src/features/tracking`: `simulation.ts` derives deterministic telemetry from real road vector features, `mapLayers.ts` owns MapLibre sources/layers, and `TrackingConsole.tsx` owns controls. Never replace road-bound movement with straight-line or invented geometry.
 - Admin routes live under `/admin`; the public site lives at `/`. Keep map and future heavy 3D experiences lazy-loaded.
 
 ## Design rules
@@ -14,6 +15,7 @@
 ## Hardware and performance
 - Target an 11th-gen i5 / 8 GB Linux laptop. Use WebGL 2, never WebGPU. No Docker, local model, gratuitous dependency, persistent 3D rendering, or eager heavyweight imports.
 - Prefer CSS for decorative graphics. Instantiate maps only on their route; destroy map resources on unmount. Reserve React Three Fiber, Three.js and GSAP for a measured future public experience.
+- Keep 30 vehicles in batched MapLibre layers, update geometry outside React's high-frequency render path, and use efficient 2D symbols unless a suitable licensed, measured 3D asset is available.
 
 ## Quality and security
 - Strict TypeScript; lint, typecheck and build before handoff. Test user-visible workflows as implemented.
@@ -21,8 +23,8 @@
 - No hidden synthetic randomness or fabricated external feeds. Mock datasets must be deterministic and marked as simulated.
 
 ## Roadmap
-1. Foundation: layouts, navigation, typed fixtures/providers, overview, map proof, section shells.
-2. Backend integration: versioned REST contracts, validation, auth/permissions, government data governance, observability.
-3. Operational modules: fleet/collection/workforce workflows, facility and product inventories, documents and reporting.
-4. Real-time telemetry and geospatial pipeline; verify capacity, attribution, privacy and failure states.
-5. Public storytelling: progressively enhanced Three/R3F/GSAP, measured on target hardware; accessible static fallback.
+1. Complete: foundation, Tashkent vector map, 3D buildings and explicit 2D/raster fallbacks.
+2. Complete Phase 03 proof: road-bound simulated fleet/workforce, playback, sectors, filters and command map.
+3. Next: backend integration with versioned contracts, payload validation, identity/permissions, government data governance and observability.
+4. Later: production operational workflows and real telemetry pipeline with capacity, provenance, privacy and failure-state verification.
+5. Later: public storytelling with measured Three/R3F/GSAP enhancement and accessible static fallback.
